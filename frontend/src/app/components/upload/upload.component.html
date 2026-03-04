@@ -1,0 +1,51 @@
+<div class="page-container">
+  <div class="modern-card">
+    <div class="card-header">
+      <h2>Nouvelle Comparaison</h2>
+      <p>Uploadez vos fichiers Excel/CSV et le fichier YAML de configuration.</p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" #uploadForm="ngForm" class="upload-form">
+      <div class="form-group full-width">
+        <label>Nom du Job (Optionnel)</label>
+        <input type="text" [(ngModel)]="jobName" name="jobName" placeholder="ex: Validation Release 1.5"
+          class="form-control">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group file-drop-area">
+          <label>Fichier Source</label>
+          <div class="file-input-wrapper">
+            <input type="file" required (change)="onFileSelected($event, 'source')"
+              accept="text/csv, .csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel, .xlsx, .xls">
+            <div class="file-placeholder">
+              <span class="btn-choose">Choisir le fichier</span>
+              <span class="file-name">{{ sourceFileName || 'aucun fichier sélectionné' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group file-drop-area">
+          <label>Fichier Cible</label>
+          <div class="file-input-wrapper">
+            <input type="file" required (change)="onFileSelected($event, 'target')"
+              accept="text/csv, .csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel, .xlsx, .xls">
+            <div class="file-placeholder">
+              <span class="btn-choose">Choisir le fichier</span>
+              <span class="file-name">{{ targetFileName || 'aucun fichier sélectionné' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="errorMessage" class="error-alert">
+        {{ errorMessage }}
+      </div>
+
+      <button type="submit" class="btn-submit" [disabled]="isUploading || !uploadForm.valid">
+        <span *ngIf="!isUploading">Lancer la Comparaison</span>
+        <span *ngIf="isUploading" class="spinner"></span>
+      </button>
+    </form>
+  </div>
+</div>

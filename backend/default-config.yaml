@@ -1,0 +1,6 @@
+sheet: TestResults
+key: TestCaseID
+required_columns:
+  - TestCaseID
+  - Result
+  - Duration

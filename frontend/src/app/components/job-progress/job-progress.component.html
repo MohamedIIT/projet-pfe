@@ -1,0 +1,18 @@
+<div class="progress-container" *ngIf="jobStatus">
+    <h2>Processing Job: {{ jobStatus.name }}</h2>
+    <div class="status-badge" [ngClass]="jobStatus.status.toLowerCase()">
+        {{ jobStatus.status }}
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="jobStatus.progressPercent"></div>
+    </div>
+    <p>{{ jobStatus.progressPercent }}% Complete</p>
+
+    <div *ngIf="jobStatus.status === 'FAILED'" class="error-msg">
+        Error: {{ jobStatus.errorMessage }}
+    </div>
+</div>
+<div *ngIf="!jobStatus">
+    <p>Loading job status...</p>
+</div>

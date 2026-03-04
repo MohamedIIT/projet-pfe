@@ -1,0 +1,51 @@
+<div class="page-container">
+    <div class="header-section">
+        <div class="title-group">
+            <h2>Historique des Comparaisons</h2>
+            <p>Consultez vos récents rapports et résultats d'analyse de données.</p>
+        </div>
+
+        <!-- Optional Actions like filter can go here -->
+    </div>
+
+    <div *ngIf="loading" class="loading-state">
+        <div class="spinner-large"></div>
+        <p>Chargement de l'historique...</p>
+    </div>
+
+    <div *ngIf="!loading && jobs.length === 0" class="empty-state">
+        <div class="empty-icon">📂</div>
+        <h3>Aucun historique trouvé</h3>
+        <p>Lancez une nouvelle comparaison pour démarrer l'analyse.</p>
+    </div>
+
+    <div *ngIf="!loading && jobs.length > 0" class="jobs-grid">
+        <div *ngFor="let job of jobs" class="job-card modern-card" (click)="viewDashboard(job.id)">
+
+            <div class="job-card-header">
+                <div class="job-icon">📊</div>
+                <span class="status-badge" [ngClass]="job.status.toLowerCase()">
+                    {{ job.status }}
+                </span>
+            </div>
+
+            <div class="job-card-body">
+                <h3 class="job-title" [title]="job.name">{{ job.name }}</h3>
+                <p class="job-id">ID: <span>{{ job.id.split('-')[0] }}...</span></p>
+            </div>
+
+            <div class="job-card-footer">
+                <div class="progress-container" *ngIf="job.status === 'RUNNING'">
+                    <div class="progress-bar-thin">
+                        <div class="progress-fill" [style.width.%]="job.progressPercent"></div>
+                    </div>
+                    <span>{{ job.progressPercent }}%</span>
+                </div>
+                <button class="btn-action">
+                    <span>Voir le Dashboard</span>
+                    <span class="arrow">→</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

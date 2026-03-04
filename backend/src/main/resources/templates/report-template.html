@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Excel Comparison Report</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px;
+            color: #333;
+        }
+
+        h1 {
+            color: #2c3e50;
+        }
+
+        .summary-box {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border-left: 5px solid #3498db;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        .success {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .warning {
+            color: #f39c12;
+            font-weight: bold;
+        }
+
+        .danger {
+            color: #c0392b;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Comparison Executive Summary</h1>
+
+    <div class="summary-box">
+        <p><strong>Job Name:</strong> <span th:text="${job.name}"></span></p>
+        <p><strong>Status:</strong> <span th:text="${job.status}"></span></p>
+        <p><strong>Date:</strong> <span th:text="${job.completedAt}"></span></p>
+    </div>
+
+    <h2>Sheet Level Statistics</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Sheet Name</th>
+                <th>Source Rows</th>
+                <th>Target Rows</th>
+                <th>Coverage Rate (%)</th>
+                <th>Mismatches</th>
+                <th>Missing Left</th>
+                <th>Missing Right</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="summary : ${summaries}">
+                <td th:text="${summary.sheetName}"></td>
+                <td th:text="${summary.totalRowsSource}"></td>
+                <td th:text="${summary.totalRowsTarget}"></td>
+                <td th:text="${summary.coverageRate}"></td>
+                <td th:text="${summary.mismatchCount}"></td>
+                <td th:text="${summary.missingLeftCount}"></td>
+                <td th:text="${summary.missingRightCount}"></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2 th:if="${!diffs.isEmpty()}">Top 100 Violations</h2>
+    <table th:if="${!diffs.isEmpty()}">
+        <thead>
+            <tr>
+                <th>Row Key</th>
+                <th>Column</th>
+                <th>Diff Type</th>
+                <th>Source Value</th>
+                <th>Target Value</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="diff : ${diffs}">
+                <td th:text="${diff.rowKey}"></td>
+                <td th:text="${diff.columnName}"></td>
+                <td th:text="${diff.diffType}"></td>
+                <td th:text="${diff.sourceValue}"></td>
+                <td th:text="${diff.targetValue}"></td>
+            </tr>
+        </tbody>
+    </table>
+
+</body>
+
+</html>

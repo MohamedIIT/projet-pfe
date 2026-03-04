@@ -1,0 +1,50 @@
+<div class="auth-wrapper">
+    <div class="glass-card">
+        <div class="brand">
+            <h2>Create an Account</h2>
+            <p>Join to start comparing Excel configurations</p>
+        </div>
+
+        <form (ngSubmit)="onSubmit()" #registerForm="ngForm">
+
+            <div class="input-row">
+                <div class="input-group">
+                    <label for="firstname">First Name</label>
+                    <input type="text" id="firstname" name="firstname" [(ngModel)]="userData.firstname" required
+                        placeholder="John">
+                </div>
+
+                <div class="input-group">
+                    <label for="lastname">Last Name</label>
+                    <input type="text" id="lastname" name="lastname" [(ngModel)]="userData.lastname" required
+                        placeholder="Doe">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" [(ngModel)]="userData.email" required
+                    placeholder="name@company.com" autocomplete="email">
+            </div>
+
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" [(ngModel)]="userData.password" required
+                    placeholder="••••••••" autocomplete="new-password">
+            </div>
+
+            <div *ngIf="errorMessage" class="error-alert">
+                {{ errorMessage }}
+            </div>
+
+            <button type="submit" class="btn-primary" [disabled]="!registerForm.form.valid || isLoading">
+                <span *ngIf="!isLoading">Sign Up</span>
+                <span *ngIf="isLoading" class="spinner"></span>
+            </button>
+
+            <div class="auth-footer">
+                <p>Already have an account? <a routerLink="/login">Sign in</a></p>
+            </div>
+        </form>
+    </div>
+</div>

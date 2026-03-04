@@ -1,0 +1,11 @@
+sheets:
+  - name: "Customers"
+    joinKeys: ["ID"]
+    coverageRequired: 100.0
+    columns:
+      - name: "Status"
+        type: "STRING"
+        ignoreCase: true
+      - name: "Balance"
+        type: "NUMERIC"
+        tolerance: 0.1

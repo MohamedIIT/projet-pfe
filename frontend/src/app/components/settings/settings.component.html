@@ -1,0 +1,50 @@
+<div class="page-container">
+    <div class="header-section">
+        <div class="title-group">
+            <h2>Configuration Globale</h2>
+            <p>Gérez le fichier YAML de configuration pour les comparaisons.</p>
+        </div>
+    </div>
+
+    <div class="modern-card">
+        <div class="card-header">
+            <div class="status-indicator"
+                [ngClass]="{'active': configStatus?.hasConfig, 'missing': !configStatus?.hasConfig}">
+                <div class="status-dot"></div>
+                <span>{{ configStatus?.hasConfig ? 'Configuration Active' : 'Aucune Configuration' }}</span>
+            </div>
+
+            <div *ngIf="configStatus?.hasConfig" class="current-config-info">
+                <p><strong>Fichier actuel:</strong> {{ configStatus.fileName }}</p>
+                <p class="date-text">Dernière mise à jour: {{ configStatus.uploadedAt | date:'medium' }}</p>
+            </div>
+        </div>
+
+        <form (ngSubmit)="onSubmit()" #configForm="ngForm" class="upload-form">
+            <div class="form-group file-drop-area full-width">
+                <label>Uploader un nouveau Fichier YAML</label>
+                <div class="file-input-wrapper">
+                    <input type="file" required (change)="onFileSelected($event)"
+                        accept=".yaml, .yml, application/x-yaml, text/yaml">
+                    <div class="file-placeholder" [class.has-file]="!!configFileName">
+                        <span class="btn-choose">Sélectionner</span>
+                        <span class="file-name">{{ configFileName || 'Faites glisser ou cliquez ici' }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div *ngIf="errorMessage" class="error-alert">
+                {{ errorMessage }}
+            </div>
+
+            <div *ngIf="successMessage" class="success-alert">
+                ✅ {{ successMessage }}
+            </div>
+
+            <button type="submit" class="btn-submit" [disabled]="isUploading || !configFile">
+                <span *ngIf="!isUploading">Mettre à jour la configuration</span>
+                <span *ngIf="isUploading" class="spinner"></span>
+            </button>
+        </form>
+    </div>
+</div>

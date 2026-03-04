@@ -1,0 +1,117 @@
+<div class="app-layout" *ngIf="isLoggedIn$ | async; else loginLayout">
+  <!-- Left Sidebar (Navigation) -->
+  <aside class="sidebar-left">
+    <div class="logo">
+      <div class="logo-icon">EC</div>
+    </div>
+    <nav class="side-nav">
+      <a *ngIf="(role$ | async) === 'ADMIN' || (role$ | async) === 'TESTEUR'" routerLink="/upload"
+        routerLinkActive="active" class="nav-icon-link" title="Compare Data">
+        <div class="icon-wrapper">📊</div>
+      </a>
+      <a routerLink="/history" routerLinkActive="active" class="nav-icon-link" title="Historique">
+        <div class="icon-wrapper">🕒</div>
+      </a>
+      <a *ngIf="(role$ | async) === 'ADMIN'" routerLink="/users" routerLinkActive="active" class="nav-icon-link"
+        title="Utilisateurs">
+        <div class="icon-wrapper">👥</div>
+      </a>
+      <a *ngIf="(role$ | async) === 'ADMIN'" routerLink="/settings" routerLinkActive="active" class="nav-icon-link"
+        title="Configuration">
+        <div class="icon-wrapper">⚙️</div>
+      </a>
+    </nav>
+    <div class="nav-bottom">
+      <a (click)="logout()" class="nav-icon-link logout" title="Déconnexion">
+        <div class="icon-wrapper">🚪</div>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="content-main">
+    <div class="scrollable-content">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+
+  <!-- Right Sidebar (Profile/Stats) -->
+  <aside class="sidebar-right dark-theme" [class.collapsed]="isRightSidebarCollapsed">
+    <button class="toggle-btn" (click)="toggleRightSidebar()" title="Toggle Sidebar">
+      <span *ngIf="!isRightSidebarCollapsed">▶</span>
+      <span *ngIf="isRightSidebarCollapsed">◀</span>
+    </button>
+
+    <div class="content-wrapper" [class.hidden]="isRightSidebarCollapsed">
+      <div class="user-profile-widget">
+        <div class="profile-header">
+          <div class="avatar">{{ (name$ | async)?.charAt(0) || 'U' }}</div>
+          <div class="user-info">
+            <h3>{{ name$ | async }}</h3>
+            <p class="role-badge">{{ role$ | async }}</p>
+          </div>
+        </div>
+        <div class="profile-stats">
+          <div class="stat-item">
+            <span>Status</span>
+            <span class="status-active">Active</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="system-stats-widget" *ngIf="stats$ | async as stats">
+        <h4 class="widget-title">System Overview</h4>
+        <div class="modern-stat-card">
+          <div class="stat-row">
+            <span>Total Comparisons</span>
+            <strong>{{ stats.total }}</strong>
+          </div>
+          <div class="progress-bar-thin">
+            <div class="progress-fill" style="width: 100%"></div>
+          </div>
+        </div>
+        <div class="modern-stat-card">
+          <div class="stat-row">
+            <span>Success Rate</span>
+            <strong>{{ stats.successRate }}%</strong>
+          </div>
+          <div class="progress-bar-thin success">
+            <div class="progress-fill success-fill" [style.width.%]="stats.successRate"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notifications-widget" *ngIf="(role$ | async) === 'ADMIN'" style="margin-top: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h4 class="widget-title" style="margin: 0; color: #f8fafc;">Notifications</h4>
+          <button (click)="markAllAsRead()"
+            style="background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 0.8rem;">Tout marquer
+            comme lu</button>
+        </div>
+
+        <div *ngIf="unreadNotifications$ | async as notifications">
+          <div *ngIf="notifications.length === 0"
+            style="color: #64748b; font-size: 0.9rem; text-align: center; padding: 1rem;">
+            Aucune nouvelle notification.
+          </div>
+          <div *ngFor="let notification of notifications"
+            style="background: rgba(255,255,255,0.05); border-radius: 8px; padding: 12px; margin-bottom: 8px; border-left: 3px solid #3b82f6;">
+            <p style="margin: 0 0 5px 0; font-size: 0.85rem; color: #cbd5e1;">{{ notification.message }}</p>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 0.7rem; color: #64748b;">{{ notification.createdAt | date:'short' }}</span>
+              <button (click)="markAsRead(notification.id)"
+                style="background: none; border: none; color: #3b82f6; cursor: pointer; font-size: 0.8rem;">✓
+                Lu</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<ng-template #loginLayout>
+  <div class="login-layout">
+    <router-outlet></router-outlet>
+  </div>
+</ng-template>

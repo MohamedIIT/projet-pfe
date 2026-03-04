@@ -1,0 +1,84 @@
+<div class="diff-table-container"
+    style="background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow: hidden;">
+
+    <div class="table-controls"
+        style="padding: 1rem 1.5rem; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; gap: 1rem;">
+        <label style="font-weight: 600; color: #334155; font-size: 0.95rem;">Filter by Type:</label>
+        <select (change)="onFilterChange($event)"
+            style="padding: 0.5rem 2rem 0.5rem 1rem; border: 1px solid #cbd5e1; border-radius: 6px; background: white; color: #334155; font-size: 0.9rem; cursor: pointer; outline: none; appearance: auto;">
+            <option value="">All Types</option>
+            <option value="MISMATCH">Mismatch</option>
+            <option value="MISSING_LEFT">Missing Source</option>
+            <option value="MISSING_RIGHT">Missing Target</option>
+            <option value="TYPE_CHANGED">Type Changed</option>
+        </select>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table *ngIf="!isLoading && diffs.length > 0" style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead
+                style="background: #f1f5f9; color: #475569; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                <tr>
+                    <th style="padding: 1rem 1.5rem; font-weight: 600;">Row Key</th>
+                    <th style="padding: 1rem 1.5rem; font-weight: 600;">Column Name</th>
+                    <th style="padding: 1rem 1.5rem; font-weight: 600;">Diff Type</th>
+                    <th style="padding: 1rem 1.5rem; font-weight: 600;">Source Value</th>
+                    <th style="padding: 1rem 1.5rem; font-weight: 600;">Target Value</th>
+                    <th style="padding: 1rem 1.5rem; font-weight: 600;">Severity</th>
+                </tr>
+            </thead>
+            <tbody style="font-size: 0.95rem; color: #334155;">
+                <tr *ngFor="let diff of diffs" [ngClass]="diff.severity.toLowerCase()"
+                    style="border-bottom: 1px solid #e2e8f0; transition: background 0.2s;"
+                    onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
+                    <td style="padding: 1rem 1.5rem; font-family: monospace; color: #64748b;">{{ diff.rowKey }}</td>
+                    <td style="padding: 1rem 1.5rem; font-weight: 500;">{{ diff.columnName || 'N/A' }}</td>
+                    <td style="padding: 1rem 1.5rem;">
+                        <span class="badge" [ngClass]="diff.diffType.toLowerCase()"
+                            style="padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.5px; background: #e2e8f0; color: #475569;">{{
+                            diff.diffType }}</span>
+                    </td>
+                    <td class="source-cell"
+                        style="padding: 1rem 1.5rem; background: rgba(239, 68, 68, 0.05); color: #b91c1c;">{{
+                        diff.sourceValue || 'N/A' }}</td>
+                    <td class="target-cell"
+                        style="padding: 1rem 1.5rem; background: rgba(34, 197, 94, 0.05); color: #15803d;">{{
+                        diff.targetValue || 'N/A' }}</td>
+                    <td style="padding: 1rem 1.5rem;">
+                        <span style="font-weight: 600; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem;"
+                            [ngStyle]="{'background': diff.severity === 'ERROR' ? '#fee2e2' : '#fef3c7', 'color': diff.severity === 'ERROR' ? '#dc2626' : '#d97706'}">
+                            {{ diff.severity }}
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div *ngIf="isLoading" class="loading"
+        style="padding: 3rem; text-align: center; color: #94a3b8; font-size: 1.1rem; display: flex; flex-direction: column; align-items: center; gap: 1rem;">
+        <span
+            style="width: 30px; height: 30px; border: 3px solid #e2e8f0; border-top-color: #3b82f6; border-radius: 50%; animation: spin 1s linear infinite;"></span>
+        Chargement des différences...
+    </div>
+
+    <div *ngIf="!isLoading && diffs.length === 0" class="empty-state"
+        style="padding: 4rem 2rem; text-align: center; color: #64748b;">
+        <div style="font-size: 3rem; margin-bottom: 1rem; color: #cbd5e1;">🎯</div>
+        <h3 style="margin: 0 0 0.5rem 0; color: #334155;">Aucune différence</h3>
+        <p style="margin: 0; font-size: 0.95rem;">Aucune anomalie trouvée pour ce filtre.</p>
+    </div>
+
+    <div class="pagination-controls" *ngIf="totalPages > 1"
+        style="padding: 1rem 1.5rem; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; color: #475569; font-size: 0.9rem;">
+        <button (click)="changePage(-1)" [disabled]="page === 0"
+            style="padding: 0.5rem 1rem; border: 1px solid #cbd5e1; background: white; border-radius: 6px; cursor: pointer; transition: all 0.2s;"
+            onmouseover="if(!this.disabled) this.style.background='#f1f5f9'"
+            onmouseout="if(!this.disabled) this.style.background='white'">Précédent</button>
+        <span style="font-weight: 500;">Page {{ page + 1 }} sur {{ totalPages }}</span>
+        <button (click)="changePage(1)" [disabled]="page >= totalPages - 1"
+            style="padding: 0.5rem 1rem; border: 1px solid #cbd5e1; background: white; border-radius: 6px; cursor: pointer; transition: all 0.2s;"
+            onmouseover="if(!this.disabled) this.style.background='#f1f5f9'"
+            onmouseout="if(!this.disabled) this.style.background='white'">Suivant</button>
+    </div>
+</div>
